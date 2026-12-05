@@ -11,6 +11,7 @@ import { useIndiceNombres } from './usarProductos';
 export const PESTANAS = [
   { a: '/', t: 'Hoy', i: 'hoy' },
   { a: '/diario', t: 'Diario', i: 'diario' },
+  { a: '/alimentos', t: 'Alimentos', i: 'manzana' },
   { a: '/plan', t: 'Plan', i: 'plan' },
   { a: '/progreso', t: 'Progreso', i: 'progreso' },
   { a: '/perfil', t: 'Perfil', i: 'perfil' },
@@ -35,7 +36,7 @@ export function Marco() {
   const ir = useNavegarSuave();
   useEffect(() => { window.scrollTo({ top: 0 }); }, [loc.pathname]);
   useRecordatorio(perfil);
-  const activa = (a: string) => (a === '/' ? loc.pathname === '/' : loc.pathname.startsWith(a)) || (a === '/diario' && (loc.pathname === '/agregar' || loc.pathname === '/receta')) || (a === '/perfil' && loc.pathname === '/productos');
+  const activa = (a: string) => (a === '/' ? loc.pathname === '/' : loc.pathname.startsWith(a)) || (a === '/diario' && loc.pathname === '/agregar') || (a === '/alimentos' && (loc.pathname === '/receta' || loc.pathname === '/productos'));
 
   const secciones = PESTANAS.map((p) => ({ href: p.a, icono: p.i, texto: p.t, activa: activa(p.a) }));
   const alTocar = (e: MouseEvent<HTMLAnchorElement>, href: string) => { e.preventDefault(); ir(href); };

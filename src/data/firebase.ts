@@ -267,6 +267,10 @@ export class RepoFirebase implements Repo {
     ]);
     return { reportes: r.data().count, sinVerificar: p.data().count };
   }
+  async leerProductosDe(uid: string) {
+    const s = await getDocs(query(collection(this.db, 'productos'), where('creadoPor', '==', uid), limit(200)));
+    return s.docs.map((d) => ({ ...(d.data() as Producto), codigo: d.id })).sort((a, b) => b.creado - a.creado);
+  }
   async leerSinVerificar() {
     const s = await getDocs(query(collection(this.db, 'productos'), where('verificado', '==', false), limit(100)));
     return s.docs.map((d) => ({ ...(d.data() as Producto), codigo: d.id })).sort((a, b) => b.creado - a.creado);

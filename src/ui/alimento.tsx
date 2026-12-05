@@ -7,7 +7,7 @@ import type { LecturaEtiqueta } from '../lib/productos';
 import { mensajeError } from '../data/repo';
 import { Icono } from '../../familia/iconos';
 import { CamaraFoto } from './CamaraFoto';
-import { Escaner } from './Escaner';
+import { Escaner, enPC } from './Escaner';
 import { codigoValido } from '../lib/openfoodfacts';
 import { CODIGO_VALIDO as CODIGO_VALIDO_UI } from '../lib/productos';
 import { Selector } from './piezas';
@@ -17,6 +17,27 @@ const GRAMOS = [25, 50, 100, 150, 200];
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const num = (s: string) => Number(s.replace(',', '.')) || 0;
 const texto = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+
+/**
+ * Marca de control (v1.25.0, pedido del dueño: "que sea bien clara"): un admin o cargador revisó
+ * los valores de este alimento de la base compartida. Sin revisar: "Sin verificar".
+ */
+export function SelloVerificado({ a, chico = false }: { a: Alimento; chico?: boolean }) {
+  if (!a.compartido) return null;
+  if (a.verificado) {
+    return (
+      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border font-bold uppercase tracking-[.08em] ${chico ? 'px-1.5 py-px text-[11px]' : 'px-2.5 py-0.5 text-[11.5px]'}`}
+        style={{ color: 'var(--verde)', borderColor: 'var(--verde)', background: 'color-mix(in srgb, var(--verde) 12%, transparent)' }}
+        title="Revisado por StoaFit" data-testid="sello-verificado">
+        <Icono n="check" size={16} />Verificado
+      </span>
+    );
+  }
+  return (
+    <span className={`inline-flex shrink-0 items-center rounded-full border border-ln3 font-bold uppercase tracking-[.08em] text-mu ${chico ? 'px-1.5 py-px text-[11px]' : 'px-2.5 py-0.5 text-[11.5px]'}`}
+      title="Todavía no lo revisó un administrador" data-testid="sello-sin-verificar">Sin verificar</span>
+  );
+}
 
 /**
  * Agregar un alimento: cantidad libre (se escribe) en la porción que quieras o en gramos sueltos,
@@ -56,10 +77,8 @@ export function ElegirPorcion({ alimento: a, favorito, alFavorito, alAgregar, al
     <div>
       {a.compartido && (
         <p className="-mt-2 mb-2 flex flex-wrap items-center gap-2 text-[12.5px]" data-testid="estado-producto">
-          {a.verificado
-            ? <span className="inline-flex items-center gap-1 font-bold uppercase tracking-[.08em]" style={{ color: 'var(--verde)' }}><Icono n="check" size={16} />Verificado</span>
-            : <span className="rounded-full border border-ln3 px-2 py-0.5 font-bold uppercase tracking-[.08em] text-mu">Sin verificar</span>}
-          <span className="text-mu2">Base compartida de StoaFit</span>
+          <SelloVerificado a={a} />
+          <span className="text-mu2">{a.verificado ? 'Valores revisados por StoaFit' : 'Cargado por un usuario, todavía sin revisar'}</span>
         </p>
       )}
       {(a.marca || a.codigo || a.receta) && (
@@ -259,18 +278,25 @@ export function FormEtiqueta({ inicial, alGuardar, alBorrar, codigoFijo, pedirCo
   return (
     <div className="flex flex-col gap-3">
       {leerFoto && (
-        <div className="rounded-[14px] border border-gold2 p-3" data-testid="leer-foto">
+        <div className="rounded-[14px] border border-gold2 p-3" data-testid="leer-foto"
+          onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); foto(e.dataTransfer.files?.[0]); }}>
           {/* Sin "capture": la cámara del sistema puede hacer que Android cierre la app (ver CamaraFoto). Este campo es solo la galería. */}
           <input ref={archivo} type="file" accept="image/*" className="hidden" aria-label="Foto de la etiqueta"
             onChange={(e) => foto(e.target.files?.[0])} />
           {camara && <CamaraFoto alCerrar={() => setCamara(false)} alSacar={(b) => { setCamara(false); foto(b); }} />}
-          <button className="btn w-full" disabled={leyendo} onClick={() => setCamara(true)}>
-            <Icono n="camara" size={20} />{leyendo ? 'Leyendo la etiqueta…' : leida ? 'Leer otra foto' : 'Leer etiqueta con foto'}
-          </button>
+          <div className="etiqueta mb-2 text-center">{leyendo ? 'Leyendo la etiqueta…' : leida ? 'Leer otra foto' : 'Leer la etiqueta con una foto'}</div>
+          {/* v1.25.0: dos caminos iguales; en la PC primero "Subir foto" (muchas no tienen cámara) */}
+          <div className={`flex gap-2 ${enPC() ? 'flex-row-reverse' : ''}`}>
+            <button className={`${enPC() ? 'btn-sec' : 'btn'} flex-1 px-2`} disabled={leyendo} onClick={() => setCamara(true)} data-testid="foto-camara">
+              <Icono n="camara" size={20} />Sacar foto
+            </button>
+            <button className={`${enPC() ? 'btn' : 'btn-sec'} flex-1 px-2`} disabled={leyendo} onClick={() => archivo.current?.click()} data-testid="foto-subir">
+              <Icono n="descargar" size={20} className="rotate-180" />Subir foto
+            </button>
+          </div>
           <p className="mt-2 text-center text-[12.5px] text-mu">
-            {leida ? <b className="oro">Listo: revisá los valores antes de guardar.</b> : 'Sacale una foto de cerca a la tabla "Información Nutricional", sin brillo.'}
+            {leida ? <b className="oro">Listo: revisá los valores antes de guardar.</b> : 'La tabla "Información Nutricional", de cerca y sin brillo. En la PC también podés arrastrar la foto acá.'}
           </p>
-          {!leyendo && <button className="mx-auto mt-1 block text-[13.5px] font-semibold oro" onClick={() => archivo.current?.click()}>o elegir una foto de la galería</button>}
           {errorFoto && <p className="mt-1 text-center text-[13.5px] text-miss" role="alert">{errorFoto}</p>}
         </div>
       )}

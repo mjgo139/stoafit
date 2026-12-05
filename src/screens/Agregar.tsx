@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BIBLIOTECA, GRUPOS, buscar, buscarAlimento } from '../lib/alimentos';
 import { claveDia, fechaCorta, formatoNumero, nuevoId, sumarDias } from '../lib/logica';
-import { alimentoDeEtiqueta, nombreComida, copiarItems, etiquetaDe, itemDe, sumar, type Etiqueta } from '../lib/nutricion';
+import { nombreComida, copiarItems, etiquetaDe, itemDe, sumar } from '../lib/nutricion';
 import { FUENTE_OFF, PRODUCTOS_PRUEBA, buscarEnOFF } from '../lib/openfoodfacts';
-import { CODIGO_VALIDO, alimentoDeProducto, codigoDeId, productosEnCache, recordarProducto } from '../lib/productos';
+import { alimentoDeProducto, codigoDeId, productosEnCache, recordarProducto } from '../lib/productos';
 import type { Alimento, ComidaGuardada, Dia, GrupoAlimento, ItemComida, TipoComida } from '../lib/tipos';
-import { ElegirPorcion, FormEtiqueta } from '../ui/alimento';
+import { ElegirPorcion, SelloVerificado } from '../ui/alimento';
+import { HojaAlimento, type FormAlimento } from '../ui/HojaAlimento';
 import { useSesion } from '../ui/contexto';
 import { Escaner } from '../ui/Escaner';
 import { Icono } from '../../familia/iconos';
@@ -16,7 +17,6 @@ import { useCopiar, useDia } from '../ui/usarDia';
 import { useComidas } from '../ui/comidas';
 import { LineaMacros } from '../ui/nutri';
 import { useBuscarProductos, useProductos } from '../ui/usarProductos';
-import { mensajeError } from '../data/repo';
 
 type Pestana = 'recientes' | 'favoritos' | 'comidas' | 'mios' | 'recetas' | 'todos';
 
@@ -43,7 +43,7 @@ export default function Agregar() {
   const [guardadas, setGuardadas] = useState<ComidaGuardada[]>([]);
   const [previos, setPrevios] = useState<Dia[]>([]);
   const [elegido, setElegido] = useState<Alimento | null>(null);
-  const [form, setForm] = useState<{ inicial: Partial<Etiqueta>; editar?: Alimento; aviso?: string; codigo?: string; privado?: boolean } | null>(null);
+  const [form, setForm] = useState<FormAlimento | null>(null);
   const [reportar, setReportar] = useState<Alimento | null>(null);
   const [cache, setCache] = useState<Alimento[]>(() => productosEnCache());
   const productos = useProductos();
@@ -102,11 +102,6 @@ export default function Agregar() {
   }
 
   /** Guarda (o actualiza) un alimento propio y lo deja en la lista */
-  async function guardarPropio(a: Alimento) {
-    await repo.guardarPropio(usuario.uid, a);
-    setPropios((l) => [a, ...l.filter((x) => x.id !== a.id)]);
-  }
-
   function usarCompartido(a: Alimento) {
     recordarProducto(a);
     setCache(productosEnCache());
@@ -325,7 +320,7 @@ export default function Agregar() {
                       <button className="min-w-0 flex-1 py-3.5 text-left" onClick={() => setElegido(a)} data-testid="alimento">
                         <span className="flex items-center gap-1.5 font-semibold">
                           <span className="truncate">{a.nombre}</span>
-                          {a.verificado && <span className="shrink-0" style={{ color: 'var(--verde)' }} aria-label="Verificado"><Icono n="check" size={16} /></span>}
+                          {a.verificado && <SelloVerificado a={a} chico />}
                           {favoritos.includes(a.id) && <Icono n="estrella" size={16} className="shrink-0 oro" />}
                         </span>
                         <span className="mt-0.5 block truncate text-[13.5px] text-mu">
@@ -394,57 +389,19 @@ export default function Agregar() {
         )}
       </Hoja>
 
-      <Hoja abierta={!!form} alCerrar={() => setForm(null)} etiqueta={form?.codigo ? (CODIGO_VALIDO.test(form.codigo) ? 'Producto envasado' : 'Alimento de StoaFit') : form?.privado ? 'Solo para vos' : ''}
-        titulo={form?.editar ? (form.codigo ? 'Corregir producto' : form.editar.nombre) : form?.codigo ? 'Cargar producto' : form?.privado ? 'Crear alimento privado' : 'Crear alimento'}>
-        {form && (
-          <>
-            {form.aviso && <p className="mb-3 rounded-[12px] bg-acentobg p-3 text-[13.5px]" role="status" data-testid="aviso-codigo">{form.aviso}</p>}
-            {!form.editar && !form.codigo && (
-              <p className="mb-3 text-[13.5px] text-mu" data-testid="aviso-visibilidad">
-                {form.privado ? 'Solo lo ves vos: no aparece en las búsquedas de otros usuarios.' : 'Queda en StoaFit para que lo encuentren todos. Si es algo solo tuyo, creálo como privado desde Mis alimentos.'}
-              </p>
-            )}
-            <FormEtiqueta key={form.editar?.id ?? form.codigo ?? 'nuevo'} inicial={form.inicial} codigoFijo={form.codigo} pedirCodigo={form.editar ? !(form.codigo && CODIGO_VALIDO.test(form.codigo)) : !form.codigo && !form.privado} soloVos={!!form.editar?.propio}
-              leerFoto={productos.leerFoto}
-              textoGuardar={form.codigo ? (form.editar ? 'Guardar y verificar' : 'Guardar producto') : 'Guardar alimento'}
-              alBorrar={form.editar && !form.codigo ? async () => {
-                const id = form.editar!.id;
-                await repo.borrarPropio(usuario.uid, id);
-                setPropios((l) => l.filter((x) => x.id !== id));
-                setForm(null);
-                aviso('Alimento borrado');
-              } : undefined}
-              alGuardar={async (e, via) => {
-                try {
-                  if (form.codigo && form.editar) {
-                    // Cargador corrigiendo un producto compartido
-                    const a = await productos.corregir(form.codigo, e, via);
-                    setCache(productosEnCache());
-                    setForm(null);
-                    aviso(e.codigo && CODIGO_VALIDO.test(e.codigo) && !CODIGO_VALIDO.test(form.codigo) ? `${a.nombre} ahora tiene código de barras ${e.codigo}` : `${a.nombre} quedó corregido y verificado`);
-                    setElegido(a);
-                  } else if (!form.editar?.propio && (form.codigo || e.codigo || !form.privado)) {
-                    // Producto nuevo de la base compartida (el código es la llave)
-                    const r = await productos.crear(e, via);
-                    setCache(productosEnCache());
-                    setForm(null);
-                    aviso(r.creado ? `${r.alimento.nombre} quedó cargado para todos` : `Ese código ya estaba cargado: ${r.alimento.nombre}`);
-                    setElegido(r.alimento);
-                  } else {
-                    const a = alimentoDeEtiqueta(form.editar?.id ?? 'p-' + nuevoId(), e);
-                    await guardarPropio(a);
-                    const editado = !!form.editar;
-                    setForm(null);
-                    setTexto('');
-                    setPestana('mios');
-                    aviso(editado ? `${a.nombre} quedó actualizado` : `${a.nombre} quedó guardado`);
-                    if (!editado) setElegido(a);
-                  }
-                } catch (err) { aviso(mensajeError(err)); }
-              }} />
-          </>
-        )}
-      </Hoja>
+      <HojaAlimento form={form} alCerrar={() => setForm(null)} alListo={(tipo, a) => {
+        setForm(null);
+        if (tipo === 'borrado') { setPropios((l) => l.filter((x) => x.id !== a.id)); return; }
+        if (tipo === 'propio-nuevo' || tipo === 'propio-editado') {
+          setPropios((l) => [a, ...l.filter((x) => x.id !== a.id)]);
+          setTexto('');
+          setPestana('mios');
+          if (tipo === 'propio-nuevo') setElegido(a);
+          return;
+        }
+        setCache(productosEnCache());
+        setElegido(a);
+      }} />
 
       <Hoja abierta={!!reportar} alCerrar={() => setReportar(null)} etiqueta="Reportar error" titulo={reportar?.nombre ?? ''}>
         {reportar && (

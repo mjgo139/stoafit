@@ -118,7 +118,7 @@ test('etiqueta: la foto se saca con la cámara de adentro de la app (sin salir a
   await entrar(page, 'sofia@ejemplo.com', 'Sofía');
   await page.goto('/agregar?comida=desayuno');
   await escanear(page, '7840000000086');
-  await page.getByRole('button', { name: 'Leer etiqueta con foto' }).click();
+  await page.getByTestId('foto-camara').click();
   await expect(page.getByTestId('camara-foto')).toBeVisible();
   await expect(page.getByTestId('sacar-foto')).toBeEnabled();
   await page.screenshot({ path: `capturas/${test.info().project.name}/93b-camara-etiqueta.png`, animations: 'disabled' });
@@ -127,7 +127,7 @@ test('etiqueta: la foto se saca con la cámara de adentro de la app (sin salir a
   await expect(page.getByTestId('leer-foto')).toContainText('revisá los valores');
   await expect(page.getByLabel('Calorías')).toHaveValue('145');
   // El botón atrás de Android cierra la cámara sin salir de la pantalla
-  await page.getByRole('button', { name: 'Leer otra foto' }).click();
+  await page.getByTestId('foto-camara').click();
   await expect(page.getByTestId('camara-foto')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('stoafit:atras')));
   await expect(page.getByTestId('camara-foto')).toHaveCount(0);

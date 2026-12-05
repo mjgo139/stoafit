@@ -299,6 +299,7 @@ export class RepoMemoria implements Repo {
     await this.puedeCorregir();
     return { reportes: this.comun.reportes.size, sinVerificar: [...this.comun.productos.values()].filter((p) => !p.verificado).length };
   }
+  async leerProductosDe(uid: string) { this.conSesion(); return copia([...this.comun.productos.values()].filter((p) => p.creadoPor === uid).sort((a, b) => b.creado - a.creado)); }
   async leerSinVerificar() { await this.puedeCorregir(); return copia([...this.comun.productos.values()].filter((p) => !p.verificado).sort((a, b) => b.creado - a.creado)); }
   async reportar(r: Reporte) { this.conSesion(); this.comun.reportes.set(r.id, copia(r)); this.guardar(); }
   async leerReportes() { await this.puedeCorregir(); return copia([...this.comun.reportes.values()].sort((a, b) => b.fecha - a.fecha)); }

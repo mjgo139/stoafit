@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 // StoaFit en modo prueba, con datos inventados. Sofía (sofia@ejemplo.com / stoafit) tiene 6 semanas registradas.
@@ -235,7 +236,7 @@ test('perfil: apariencia, unidades, versión y exportar', async ({ page }) => {
   await page.getByRole('radio', { name: 'Terracota' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-acento', 'terracota');
   await page.getByRole('radio', { name: 'Libras (lb)' }).click();
-  await expect(page.getByTestId('version')).toContainText('1.24.0');
+  await expect(page.getByTestId('version')).toContainText(JSON.parse(fs.readFileSync('package.json', 'utf8')).version);
   await expect(page.getByTestId('version')).not.toContainText('v1.2.0'); // v1.24.0: las demás novedades quedan plegadas
   await captura(page, '60-perfil-oscuro');
   const descarga = page.waitForEvent('download');

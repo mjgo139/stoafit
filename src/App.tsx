@@ -13,13 +13,14 @@ const Agregar = lazy(() => import('./screens/Agregar'));
 const Plan = lazy(() => import('./screens/Plan'));
 const Receta = lazy(() => import('./screens/Receta'));
 const Productos = lazy(() => import('./screens/Productos'));
+const Alimentos = lazy(() => import('./screens/Alimentos'));
 const Progreso = lazy(() => import('./screens/Progreso'));
 const Perfil = lazy(() => import('./screens/Perfil'));
 
 /** Precarga las pantallas principales para que el cambio de pestaña sea instantáneo */
 function precargar() {
   for (const f of [() => import('./screens/Hoy'), () => import('./screens/Diario'), () => import('./screens/Agregar'),
-    () => import('./screens/Plan'), () => import('./screens/Progreso'), () => import('./screens/Perfil')]) f().catch(() => undefined);
+    () => import('./screens/Alimentos'), () => import('./screens/Plan'), () => import('./screens/Progreso'), () => import('./screens/Perfil')]) f().catch(() => undefined);
 }
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="/agregar" element={<Agregar />} />
             <Route path="/receta" element={<Receta />} />
             <Route path="/productos" element={<Productos />} />
+            <Route path="/alimentos" element={<Alimentos />} />
             <Route path="/plan" element={<Plan />} />
             <Route path="/progreso" element={<Progreso />} />
             <Route path="/perfil" element={<Perfil />} />

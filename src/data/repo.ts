@@ -60,6 +60,8 @@ export interface Repo {
   guardarProducto(p: Producto): Promise<void>;
   borrarProducto(codigo: string): Promise<void>;
   leerSinVerificar(): Promise<Producto[]>;
+  /** Los productos compartidos que cargó esta persona (pantalla Alimentos, v1.25.0; hasta 200 lecturas) */
+  leerProductosDe(uid: string): Promise<Producto[]>;
   /** Cargadores y admin: cuántos reportes y productos sin verificar esperan (2 lecturas de conteo, no lee los documentos) */
   contarPendientes(): Promise<{ reportes: number; sinVerificar: number }>;
   /** Busca por nombre en la base compartida (una palabra de 3 a 15 letras, sin tildes); pocas lecturas */

@@ -4,7 +4,7 @@ import { codigoValido, digitoOk } from '../lib/openfoodfacts';
 import { Icono } from '../../familia/iconos';
 import { SIN_POSTER } from './CamaraFoto';
 
-type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
+type Detector = { detect: (v: ImageBitmapSource) => Promise<{ rawValue: string }[]> };
 const FORMATOS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
 
 /**
@@ -28,11 +28,54 @@ async function crearDetector(): Promise<Detector> {
   return new BarcodeDetector({ formats: FORMATOS as never[] }) as unknown as Detector;
 }
 
-/** Escáner con la cámara de atrás. También se puede escribir el código a mano. */
+/**
+ * Lee el código de barras de una foto (v1.25.0: en la PC muchas veces no hay cámara).
+ * Devuelve el código si el dígito verificador cierra, o null.
+ */
+export async function codigoDeFoto(archivo: Blob): Promise<string | null> {
+  const detector = await crearDetector();
+  const imagen = await createImageBitmap(archivo);
+  try {
+    const r = await detector.detect(imagen);
+    return r.map((x) => codigoValido(x.rawValue)).find((x): x is string => !!x && digitoOk(x)) ?? null;
+  } finally { imagen.close?.(); }
+}
+
+/** PC con mouse: ahí lo más común es subir una foto (muchas no tienen cámara) */
+export const enPC = () => typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+
+/** Botón (y zona para soltar) para leer el código desde una foto guardada */
+function SubirFotoCodigo({ alLeer, principal }: { alLeer: (codigo: string) => void; principal: boolean }) {
+  const entrada = useRef<HTMLInputElement>(null);
+  const [estado, setEstado] = useState<'' | 'leyendo' | 'no'>('');
+  async function leer(f?: File | null) {
+    if (!f) return;
+    setEstado('leyendo');
+    try {
+      const c = await codigoDeFoto(f);
+      if (c) { setEstado(''); alLeer(c); } else setEstado('no');
+    } catch { setEstado('no'); }
+  }
+  return (
+    <div className="mt-3" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); leer(e.dataTransfer.files?.[0]); }}>
+      <input ref={entrada} type="file" accept="image/*" className="hidden" aria-label="Foto del código de barras"
+        onChange={(e) => { leer(e.target.files?.[0]); e.target.value = ''; }} />
+      <button type="button" className={`${principal ? 'btn' : 'btn-sec'} w-full`} disabled={estado === 'leyendo'} onClick={() => entrada.current?.click()} data-testid="subir-foto-codigo">
+        <Icono n="descargar" size={20} className="rotate-180" />{estado === 'leyendo' ? 'Leyendo la foto…' : 'Subir foto del código'}
+      </button>
+      <p className={`mt-1.5 text-center text-[12.5px] ${estado === 'no' ? 'text-miss' : 'text-mu'}`} role={estado === 'no' ? 'alert' : undefined}>
+        {estado === 'no' ? 'No encontramos un código en esa foto. Probá con una más de cerca y derecha, o escribilo abajo.' : 'También podés arrastrar la foto acá.'}
+      </p>
+    </div>
+  );
+}
+
+/** Escáner con la cámara de atrás. También se puede subir una foto del código o escribirlo a mano. */
 export function Escaner({ alLeer }: { alLeer: (codigo: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [estado, setEstado] = useState<'iniciando' | 'buscando' | 'sin-camara' | 'denegado'>('iniciando');
   const [manual, setManual] = useState('');
+  const [leidoDeFoto, setLeidoDeFoto] = useState<string | null>(null);
   const leido = useRef(false);
   // Para no leer mal: el mismo código tiene que verse en 3 cuadros seguidos y su dígito verificador tiene que cerrar.
   // Después se muestra el número y la persona confirma (o vuelve a escanear).
@@ -116,7 +159,15 @@ export function Escaner({ alLeer }: { alLeer: (codigo: string) => void }) {
             ? (Capacitor.isNativePlatform()
               ? 'StoaFit no tiene permiso para usar la cámara. Activalo en Ajustes del teléfono → Aplicaciones → StoaFit → Permisos → Cámara, o escribí el código abajo.'
               : 'No diste permiso para usar la cámara. Podés activarlo en los ajustes del navegador, o escribir el código abajo.')
-            : 'No encontramos una cámara en este dispositivo. Escribí el código que está debajo de las barras.'}</p>
+            : 'No encontramos una cámara en este dispositivo. Subí una foto del código o escribí los números que están debajo de las barras.'}</p>
+        </div>
+      )}
+      <SubirFotoCodigo alLeer={(c) => { setManual(c); setLeidoDeFoto(c); }} principal={estado === 'sin-camara' || estado === 'denegado' || enPC()} />
+      {leidoDeFoto && (
+        <div className="mt-3 rounded-[12px] border border-gold2 p-3 text-center" data-testid="codigo-de-foto">
+          <span className="text-[13.5px] text-mu">Leímos este código en la foto. ¿Coincide con el del envase?</span>
+          <span className="num mt-1 block text-[26px] tracking-[.06em]">{leidoDeFoto}</span>
+          <button type="button" className="btn mt-2 w-full" onClick={() => alLeer(leidoDeFoto)}>Usar este</button>
         </div>
       )}
       <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (valido) alLeer(valido); }}>

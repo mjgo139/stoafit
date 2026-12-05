@@ -1,6 +1,15 @@
 /** Novedades de cada versión: se muestran en Perfil → Ajustes (solo admin) */
 export const NOVEDADES: { version: string; fecha: string; cambios: string[] }[] = [
   {
+    version: '1.25.0',
+    fecha: '2026-12-05',
+    cambios: [
+      'Nueva pestaña Alimentos: crear un alimento (para todos o privado), una receta o buscar por código de barras, y ver todo lo que cargaste (Para todos · Privados · Recetas).',
+      'Marca de control clara: los alimentos revisados por un administrador llevan el sello "Verificado"; los demás, "Sin verificar". Admin y cargadores tienen "Por verificar" con el botón Verificar.',
+      'En la PC (o sin cámara) se puede subir una foto del código de barras o de la etiqueta, o arrastrarla, en lugar de usar la cámara.',
+    ],
+  },
+  {
     version: '1.24.0',
     fecha: '2026-12-05',
     cambios: [
