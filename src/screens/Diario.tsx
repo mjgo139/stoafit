@@ -64,14 +64,16 @@ export default function Diario() {
       </div>
     </section>
   );
-  const repetir = (id: string) => dia && anterior && cantidadItems(anterior) > 0 && (
+  // v1.24.0: la tarjeta grande "Repetir el día anterior" solo con el día vacío; si ya hay comidas, queda como botón chico al final
+  const puedeRepetir = !!(dia && anterior && cantidadItems(anterior) > 0);
+  const repetir = (id: string) => puedeRepetir && cantidadItems(dia!) === 0 && (
     <div className="tarjeta flex items-center gap-3" data-testid={id}>
       <Icono n="repetir" className="shrink-0 oro" />
       <span className="min-w-0 flex-1 text-[15px]">
         <b>Repetir el día anterior</b>
-        <span className="block text-[13.5px] text-mu">{cantidadItems(anterior)} alimentos · {formatoNumero(anterior.totales.kcal)} kcal{cantidadItems(dia) > 0 ? ' · se suman a lo que ya tenés' : ''}</span>
+        <span className="block text-[13.5px] text-mu">{cantidadItems(anterior!)} alimentos · {formatoNumero(anterior!.totales.kcal)} kcal</span>
       </span>
-      <button className="btn h-10 shrink-0 px-4 text-[12.5px]" onClick={async () => { await sumarDia(anterior); aviso('Repetiste el día anterior'); }}>Repetir</button>
+      <button className="btn h-10 shrink-0 px-4 text-[12.5px]" onClick={async () => { await sumarDia(anterior!); aviso('Repetiste el día anterior'); }}>Repetir</button>
     </div>
   );
   return (
@@ -149,9 +151,17 @@ export default function Diario() {
                 </section>
               );
             })}
-            <button className="flex h-12 items-center justify-center gap-2 rounded-[16px] border border-dashed border-ln3 text-[13.5px] font-semibold text-mu hover:border-gold2 hover:text-tx" onClick={() => setEditarComidas(true)}>
-              <Icono n="editar" size={16} />Editar comidas: nombres, orden, agregar o quitar
-            </button>
+            <div className="flex flex-wrap gap-2">
+              {puedeRepetir && cantidadItems(dia) > 0 && (
+                <button className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[16px] border border-dashed border-ln3 px-3 text-[13.5px] font-semibold text-mu hover:border-gold2 hover:text-tx" data-testid="repetir-dia-chico"
+                  onClick={async () => { await sumarDia(anterior!); aviso('Repetiste el día anterior'); }}>
+                  <Icono n="repetir" size={16} />Repetir el día anterior
+                </button>
+              )}
+              <button className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[16px] border border-dashed border-ln3 px-3 text-[13.5px] font-semibold text-mu hover:border-gold2 hover:text-tx" onClick={() => setEditarComidas(true)}>
+                <Icono n="editar" size={16} />Editar comidas
+              </button>
+            </div>
           </div>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-8 lg:gap-4">

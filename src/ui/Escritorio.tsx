@@ -88,7 +88,7 @@ export function FilaEscritorio() {
           <li>Instalá <b>Rainmeter</b> (gratis) desde <a href="https://www.rainmeter.net" target="_blank" rel="noreferrer" className="oro font-semibold">rainmeter.net</a>.</li>
           <li>Tocá el botón de abajo: se baja {ARCHIVO}.</li>
           <li>Abrilo con doble clic y tocá <b>Install</b>. Aparece <b>Tu día</b> (calorías, macros, comidas y semana); arrastralo a donde quieras.</li>
-          <li>Clic derecho → <b>Agregar “Tu mes”</b> para ver tus últimas 5 semanas.</li>
+          <li>Clic derecho → <b>Agregar “Tu mes”</b> para ver tus últimas 5 semanas, o <b>Tamaño</b> chico, normal o grande.</li>
         </ol>
         <p className="mt-3 text-[13.5px] text-mu">Se actualiza cada 15 minutos con lo que anotás en la app (en el celular o en la PC). Muestra solo tus calorías, tus macros, tus comidas de hoy y tus días cumplidos.</p>
         <button className="btn mt-4 w-full" onClick={() => activar(false)} disabled={ocupado}>{codigo ? 'Descargar de nuevo' : 'Activar y descargar'}</button>

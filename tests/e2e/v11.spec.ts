@@ -90,7 +90,8 @@ test('repetir: día anterior, copiar a otro día y comidas guardadas', async ({ 
   await expect(page.getByTestId(/^repetir-dia/).filter({ visible: true })).toBeVisible();
   const items = page.getByTestId('item-comida');
   const antes = await items.count();
-  await page.getByTestId(/^repetir-dia/).filter({ visible: true }).getByRole('button', { name: 'Repetir' }).click();
+  // v1.24.0: con comidas ya anotadas, es el botón chico al final del diario
+  await page.getByRole('button', { name: /^Repetir( el día anterior)?$/ }).filter({ visible: true }).first().click();
   await expect(page.getByRole('status').filter({ hasText: 'Repetiste el día anterior' })).toBeVisible();
   expect(await items.count()).toBeGreaterThan(antes);
   await captura(page, '83-diario-repetir');

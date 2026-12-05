@@ -65,7 +65,7 @@ export default function Hoy() {
             <TuSemana texto="días cumplidos"
               dias={sem.map((d) => ({ fecha: d.clave, hecho: cumplidos.includes(d.clave), hoy: d.hoy, plan: !!d.futuro && perfil.resumen.dias.includes(d.clave) }))}
               extra={<>Racha <b className="num text-[18px] oro">{r ? romano(r) : '0'}</b></>}
-              nota="Un día se cumple con 2 comidas o más y las calorías entre el 85 % y el 110 % de tu meta." />
+              nota="Cumplido = 2 comidas o más y entre el 85 y el 110 % de tu meta." />
           </section>
         </div>
       </div>

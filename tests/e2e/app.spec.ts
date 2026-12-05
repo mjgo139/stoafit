@@ -92,14 +92,14 @@ test('invitado: conocerte calcula la meta y llega a Hoy', async ({ page }) => {
   await captura(page, '05-conocerte-meta');
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: /, Lucía/ })).toBeVisible();
-  await expect(page.getByTestId('comida-desayuno')).toContainText('Todavía nada');
+  await expect(page.getByTestId('comida-desayuno')).toContainText('kcal sugeridas');
 });
 
 test('hoy: panel del día y semana; el agua y los nutrientes en el Diario', async ({ page }) => {
   await entrar(page);
   await expect(page.getByTestId('panel-dia')).toBeVisible();
   await expect(page.getByTestId('anillo')).toBeVisible();
-  await expect(page.getByTestId('comida-desayuno')).not.toContainText('Todavía nada');
+  await expect(page.getByTestId('comida-desayuno')).not.toContainText('kcal sugeridas');
   await expect(page.getByTestId('agua')).toHaveCount(0);
   await expect(page.getByTestId('tu-semana')).toContainText('días cumplidos');
   if (test.info().project.name === 'pc') await expect(page.getByTestId('persona-lateral')).toContainText('Sofía');
@@ -187,6 +187,8 @@ test('plan: meta, días de ejemplo y plan propio', async ({ page }) => {
   await entrar(page);
   await ir(page, 'Plan');
   await expect(page.getByTestId('meta-diaria')).toContainText('Calculada');
+  await expect(page.getByTestId('plantilla')).toHaveCount(0); // v1.24.0: plegados
+  await page.getByRole('button', { name: 'Ver', exact: true }).click();
   await expect(page.getByTestId('plantilla')).toHaveCount(3);
   await expect(page.getByTestId('plan')).toHaveCount(1);
   await captura(page, '40-plan');
@@ -233,7 +235,8 @@ test('perfil: apariencia, unidades, versión y exportar', async ({ page }) => {
   await page.getByRole('radio', { name: 'Terracota' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-acento', 'terracota');
   await page.getByRole('radio', { name: 'Libras (lb)' }).click();
-  await expect(page.getByTestId('version')).toContainText('1.2.0');
+  await expect(page.getByTestId('version')).toContainText('1.24.0');
+  await expect(page.getByTestId('version')).not.toContainText('v1.2.0'); // v1.24.0: las demás novedades quedan plegadas
   await captura(page, '60-perfil-oscuro');
   const descarga = page.waitForEvent('download');
   await page.getByRole('button', { name: /Exportar mis datos/ }).click();

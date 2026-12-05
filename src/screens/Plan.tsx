@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { claveDia, formatoNumero, nuevoId } from '../lib/logica';
-import { ACTIVIDADES, COMIDAS, OBJETIVOS, nombreComida, repartoDe, basal, calcularMetas, datosDelPerfil, gastoTotal, metasDe, reparto } from '../lib/nutricion';
+import { COMIDAS, OBJETIVOS, nombreComida, repartoDe, calcularMetas, datosDelPerfil, gastoTotal, metasDe, reparto } from '../lib/nutricion';
 import { PLANTILLAS, itemsDePlantilla, totalesPlantilla, type Plantilla } from '../lib/plantillas';
 import type { ItemComida, Metas, Plan as TPlan, RegistroCuerpo, TipoComida } from '../lib/tipos';
 import { useSesion } from '../ui/contexto';
@@ -16,6 +16,7 @@ import { useComidas } from '../ui/comidas';
 export default function Plan() {
   const { repo, usuario, perfil, cambiarPerfil, aviso } = useSesion();
   const [cuerpo, setCuerpo] = useState<RegistroCuerpo[] | null>(null);
+  const [verEjemplos, setVerEjemplos] = useState(false);
   const [planes, setPlanes] = useState<TPlan[] | null>(null);
   const [editarMeta, setEditarMeta] = useState(false);
   const [verPlantilla, setVerPlantilla] = useState<Plantilla | null>(null);
@@ -79,7 +80,7 @@ export default function Plan() {
             <div className="mt-4 flex items-center gap-2 text-[15px] text-mu"><Icono n="agua" size={20} className="acento" />Agua: <b className="text-tx">{formatoNumero(metas.agua / 1000, 2)} L</b> ({metas.agua / 250} vasos)</div>
             {datos ? (
               <p className="mt-4 border-t border-ln2 pt-3 text-[13.5px] text-mu">
-                Basal (Mifflin-St Jeor): <b className="text-tx">{formatoNumero(basal(datos))} kcal</b> · con actividad {ACTIVIDADES.find((a) => a.v === datos.actividad)?.t.toLowerCase()}: <b className="text-tx">{formatoNumero(gastoTotal(datos))} kcal</b> · objetivo: {OBJETIVOS.find((o) => o.v === datos.objetivo)?.t.toLowerCase()}.
+                Gastás unos <b className="text-tx">{formatoNumero(gastoTotal(datos))} kcal</b> por día · objetivo: {OBJETIVOS.find((o) => o.v === datos.objetivo)?.t.toLowerCase()}.
               </p>
             ) : <p className="mt-4 border-t border-ln2 pt-3 text-[13.5px] text-mu">Completá tus datos para una meta a tu medida.</p>}
             <div className="mt-4 flex flex-wrap gap-2">
@@ -106,8 +107,9 @@ export default function Plan() {
       </div>
 
       <section className="mt-8">
-        <Grupo n={3} className="mb-3">Días de ejemplo</Grupo>
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        {/* v1.24.0: plegados; sirven sobre todo la primera vez */}
+        <Grupo n={3} className="mb-3" extra={<button className="text-[13.5px] font-semibold oro" aria-expanded={verEjemplos} onClick={() => setVerEjemplos((x) => !x)}>{verEjemplos ? 'Ocultar' : 'Ver'}</button>}>Días de ejemplo</Grupo>
+        {!verEjemplos ? <p className="text-[13.5px] text-mu">{PLANTILLAS.length} días armados para sumar a tu diario con un toque.</p> : <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {PLANTILLAS.map((p) => {
             const t = totalesPlantilla(p);
             return (
@@ -121,7 +123,7 @@ export default function Plan() {
               </button>
             );
           })}
-        </div>
+        </div>}
       </section>
 
       <section className="mt-8">

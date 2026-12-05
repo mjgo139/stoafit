@@ -294,7 +294,7 @@ export function FormEtiqueta({ inicial, alGuardar, alBorrar, codigoFijo, pedirCo
             {escanear && <div className="mt-2"><Escaner alLeer={(c) => { setCodigo(c); setEscanear(false); }} /></div>}
             <p className="mt-1.5 text-[12.5px] text-mu">
               {conCodigo ? <b className="oro">{soloVos ? 'Con el código lo encontrás escaneándolo.' : 'Con el código, quien lo escanee después lo encuentra.'}</b>
-                : codigo ? 'El código no es válido: revisá los números de abajo de las barras.' : 'Opcional. Si es un producto envasado, con el código lo encuentran también escaneándolo.'}
+                : codigo ? 'El código no es válido: revisá los números de abajo de las barras.' : 'Opcional: con el código se encuentra escaneando.'}
             </p>
           </div>
         )}

@@ -60,7 +60,7 @@ export default function Productos() {
 
   return (
     <div className="lg:mx-auto lg:max-w-[960px]">
-      <Encabezado atras etiqueta="Base compartida" titulo="Productos" linea="Un código de barras = un producto, igual para todos los usuarios." />
+      <Encabezado atras etiqueta="Base compartida" titulo="Productos" />
 
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const c = buscar.replace(/\D/g, ''); if (CODIGO_VALIDO.test(c)) abrir(c); }}>
         <input className="campo flex-1" inputMode="numeric" placeholder="Buscar por código: 7840…" value={buscar}

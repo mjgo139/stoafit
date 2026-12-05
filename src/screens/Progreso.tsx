@@ -21,7 +21,7 @@ export default function Progreso() {
   const [medida, setMedida] = useState<Medida>('peso');
   const [rango, setRango] = useState<'7' | '30'>('7');
   const [registrar, setRegistrar] = useState(false);
-  const [cuantos, setCuantos] = useState(14);
+  const [cuantos, setCuantos] = useState(7);
   const hoy = claveDia();
   const cumplidosHasta = hastaHoy(perfil.resumen.cumplidos, hoy);
   const diasHasta = hastaHoy(perfil.resumen.dias, hoy);

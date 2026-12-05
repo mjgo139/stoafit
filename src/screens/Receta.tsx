@@ -71,7 +71,7 @@ export default function Receta() {
   return (
     <div className="lg:mx-auto lg:max-w-[880px]">
       <Encabezado atras etiqueta="Receta" titulo={editarId ? 'Editar receta' : 'Nueva receta'}
-        linea="Sumá los ingredientes de la olla entera y decí en cuántas porciones se reparte." />
+        linea="La olla entera y en cuántas porciones se reparte." />
 
       <label className="block"><span className="etiqueta">Nombre</span>
         <input className="campo mt-1.5" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} aria-label="Nombre de la receta" placeholder="Ej.: Sopa paraguaya de mamá" />
@@ -132,7 +132,7 @@ export default function Receta() {
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13.5px] text-mu">g</span>
               </span>
             </label>
-            <p className="mt-1.5 text-[12.5px] text-mu2">Al cocinar cambia el peso (se evapora agua). Si pesás la fuente sin el recipiente, la porción en gramos sale exacta.</p>
+            <p className="mt-1.5 text-[12.5px] text-mu2">Si pesás la comida ya cocida (sin la olla), la porción en gramos sale exacta.</p>
           </section>
 
           <section className="panel-dia" data-testid="por-porcion">

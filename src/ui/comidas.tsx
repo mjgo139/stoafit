@@ -28,7 +28,7 @@ export function EditorComidas({ alGuardar }: { alGuardar: (l: ComidaDelDia[]) =>
   const listos = limpiarComidas(l);
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[15px] text-mu">Poné los nombres que uses (por ejemplo "Pre entreno" o "Comida 1"), ordenalas o quitá las que no hacés. Lo que ya registraste no se borra.</p>
+      <p className="text-[15px] text-mu">Renombrá, ordená o quitá comidas. Lo ya anotado no se borra.</p>
       <ul className="flex flex-col gap-2" aria-label="Tus comidas">
         {l.map((c, i) => (
           <li key={c.id} className="flex items-center gap-1.5" data-testid="editar-comida">

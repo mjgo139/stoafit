@@ -107,7 +107,6 @@ export default function Conocerte() {
           <>
             <div className="grupo">III · Altura</div>
             <h1 className="titulo mt-2">¿Cuánto medís?</h1>
-            <p className="mt-2 text-mu">Arrastrá la regla o usá las flechas.</p>
             <div className="mt-8"><Regla valor={altura} min={120} max={220} unidad="cm" etiqueta="Altura" alCambiar={setAltura} /></div>
           </>
         )}
@@ -160,7 +159,7 @@ export default function Conocerte() {
           <>
             <div className="grupo">VII · Tu medida</div>
             <h1 className="titulo mt-2">Tu meta diaria</h1>
-            <p className="mt-2 text-mu">Calculada con la fórmula de Mifflin-St Jeor y tu nivel de actividad.</p>
+            <p className="mt-2 text-mu">Calculada con tus datos y tu actividad.</p>
             <div className="panel-dia mt-6 text-center" data-testid="meta-calculada">
               <Laurel size={150} fondo />
               <div className="etiqueta">Calorías por día</div>

@@ -23,6 +23,7 @@ export default function Perfil() {
   const { repo, usuario, perfil, admin, cargador, cambiarPerfil, aviso } = useSesion();
   const [nombre, setNombre] = useState(perfil.nombre);
   const [borrar, setBorrar] = useState(false);
+  const [todasNovedades, setTodasNovedades] = useState(false);
   const [cuenta, setCuenta] = useState(false);
   // Cargadores y admin: cuántos reportes esperan (2 lecturas de conteo al abrir Perfil)
   const [pendientes, setPendientes] = useState<{ reportes: number; sinVerificar: number } | null>(null);
@@ -166,13 +167,19 @@ export default function Perfil() {
                 <div className="flex items-baseline justify-between"><span className="etiqueta">Versión</span><span className="num text-[20px] oro">{VERSION}</span></div>
                 <div className="mt-1 text-[13.5px] text-mu">Armada el {fechaCorta(Date.parse(FECHA_ARMADO))} · commit <code>{COMMIT}</code> · {repo.modo === 'prueba' ? 'modo prueba' : 'Firebase'}</div>
                 <div className="etiqueta mt-4">Novedades</div>
+                {/* v1.24.0: solo la última versión; el resto detrás de un botón (antes eran ~8 pantallas de texto) */}
                 <ul className="mt-2 flex flex-col gap-3">
-                  {NOVEDADES.map((n) => (
+                  {(todasNovedades ? NOVEDADES : NOVEDADES.slice(0, 1)).map((n) => (
                     <li key={n.version}><b className="oro">v{n.version}</b> <span className="text-[12.5px] text-mu">· {fechaCorta(n.fecha)}</span>
                       <ul className="mt-1 list-disc pl-5 text-[13.5px] text-tx2">{n.cambios.map((c) => <li key={c}>{c}</li>)}</ul>
                     </li>
                   ))}
                 </ul>
+                {NOVEDADES.length > 1 && (
+                  <button className="btn-sec mt-3 h-10 w-full text-[13.5px]" onClick={() => setTodasNovedades((x) => !x)}>
+                    {todasNovedades ? 'Ver menos' : `Ver todas las novedades (${NOVEDADES.length})`}
+                  </button>
+                )}
               </div>
             </section>
           )}

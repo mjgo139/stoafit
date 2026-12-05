@@ -87,7 +87,7 @@ export function TarjetaComida({ tipo, nombre, parte, items, metas, fecha }: { ti
           <span className="font-display text-[18px] font-semibold">{nombre}</span>
           <span className="text-[13.5px] text-mu">{vacia ? `~${formatoNumero(sugerido)} kcal sugeridas` : `${formatoNumero(kcal)} kcal`}</span>
         </div>
-        <div className="truncate text-[13.5px] text-mu">{vacia ? 'Todavía nada' : items.map((i) => i.nombre).join(', ')}</div>
+        {!vacia && <div className="truncate text-[13.5px] text-mu">{items.map((i) => i.nombre).join(', ')}</div>}
       </Link>
       <Link to={`/agregar?comida=${tipo}&fecha=${fecha}`} className="btn-redondo h-10 w-10" aria-label={`Agregar a ${nombre}`}>
         <Icono n="mas" size={20} />

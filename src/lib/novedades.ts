@@ -1,6 +1,17 @@
 /** Novedades de cada versión: se muestran en Perfil → Ajustes (solo admin) */
 export const NOVEDADES: { version: string; fecha: string; cambios: string[] }[] = [
   {
+    version: '1.24.0',
+    fecha: '2026-12-05',
+    cambios: [
+      'Pantallas más limpias: en Hoy las comidas vacías muestran solo las kcal sugeridas y la regla del día cumplido va en una línea.',
+      'Diario: "Repetir el día anterior" es una tarjeta solo si el día está vacío; si ya anotaste algo, queda como botón chico al final.',
+      'Plan: los días de ejemplo quedan plegados (tocá "Ver") y la meta explica el gasto en una línea simple.',
+      'Progreso muestra los últimos 7 días del historial (con "Ver más días"). Perfil → Ajustes muestra solo la última novedad.',
+      'Menos textos de ayuda en Conocerte, recetas, editar comidas, crear alimento y productos.',
+    ],
+  },
+  {
     version: '1.23.0',
     fecha: '2026-11-28',
     cambios: [
